@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "RunX",
+    "slug": "runx-tracker",
+    "version": "1.3.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "runx",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6FAF6",
+    "updates": {
+      "enabled": false
+    },
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6FAF6"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6FAF6"
+      },
+      "package": "com.runx.tracker",
+      "versionCode": 7,
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "WAKE_LOCK",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.runx.tracker",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "RunX uses your location to track your run route and calculate distance with high accuracy.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "RunX uses your location in the background so your run is tracked even if you switch apps.",
+        "NSMotionUsageDescription": "RunX uses motion sensors to measure your cadence and step count.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "RunX tracks your location to map your run and measure distance accurately.",
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enableProguardInReleaseBuilds": true,
+            "abiFilters": ["arm64-v8a"]
+          }
+        }
+      ],
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8a03e9bf-2780-466d-b653-764906d42c58"
+      }
+    }
+  }
+}

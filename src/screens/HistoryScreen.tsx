@@ -11,8 +11,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import { useRunStore } from '../store/runStore';
-import { getWeeklySummary } from '../utils/stats';
-import { getMissionProgressKm, getMissionProgressPercent } from '../utils/mission';
+import { getWeeklySummary, getWeeklyAvgPace } from '../utils/stats';
+import { getMissionProgressKm, getMissionProgressPercent, getActiveMission } from '../utils/mission';
+import { getRunMotivationLine } from '../utils/motivation';
 import { formatTime } from '../utils/gps';
 import { formatKm } from '../utils/format';
 import { Colors, Spacing, Radii } from '../theme';
@@ -25,24 +26,33 @@ type Tab = 'runs' | 'missions';
 
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
-  const { history, missions } = useRunStore();
+  const { history, missions, activeMissionId } = useRunStore();
   const [tab, setTab] = useState<Tab>('runs');
   const weekly = useMemo(() => getWeeklySummary(history), [history]);
+  const weeklyPace = useMemo(() => getWeeklyAvgPace(history), [history]);
+  const activeMission = useMemo(
+    () => getActiveMission(missions, activeMissionId),
+    [missions, activeMissionId]
+  );
 
   const sortedMissions = useMemo(
     () => [...missions].sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()),
     [missions]
   );
 
+  const subtitle = activeMission?.why
+    ? `"${activeMission.why}" — your story in every run.`
+    : 'Runs and mission progress — your story in every km.';
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <ScreenHeader title="History" subtitle="Runs and mission progress" />
+      <ScreenHeader badge="YOUR STORY" title="History" subtitle={subtitle} />
 
       <View style={styles.summaryWrap}>
         <WeeklySummaryCard
           totalKm={weekly.totalKm}
           totalRuns={weekly.totalRuns}
-          avgKm={weekly.avgKm}
+          avgPace={weeklyPace}
         />
       </View>
 
@@ -71,6 +81,9 @@ export default function HistoryScreen() {
                 <Text style={styles.km}>{formatKm(item.distanceMetres)}</Text>
                 <Text style={styles.timeLine}>
                   {formatTime(item.durationSeconds)} to complete · pace {item.avgPace}/km
+                </Text>
+                <Text style={styles.motivation}>
+                  {getRunMotivationLine(item, activeMission, history)}
                 </Text>
               </Card>
             )}
@@ -157,6 +170,13 @@ const styles = StyleSheet.create({
     fontFamily: 'BarlowCondensed_800ExtraBold',
   },
   timeLine: { fontSize: 14, color: Colors.textSecondary, marginTop: 4 },
+  motivation: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.accentDark,
+    marginTop: Spacing.sm,
+    fontStyle: 'italic',
+  },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.xl },
   emptyEmoji: { fontSize: 48, marginBottom: Spacing.md },
   emptyText: { fontSize: 16, color: Colors.text, fontWeight: '600' },

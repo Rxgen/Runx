@@ -8,7 +8,7 @@ export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={[styles.container, { paddingTop: insets.top }]}>
-      <ScreenHeader title="Privacy Policy" />
+      <ScreenHeader title="Privacy Policy" showMenu={false} showBack />
       <Text style={styles.body}>
         RunX stores all your run data locally on your device using AsyncStorage. We do not
         collect, upload, or share your personal running data with any server.

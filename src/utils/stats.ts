@@ -31,6 +31,18 @@ export function getTotalDistanceKm(history: RunRecord[]): number {
   return history.reduce((s, r) => s + r.distanceMetres, 0) / 1000;
 }
 
+export function getWeeklyAvgPace(history: RunRecord[]): string {
+  const runs = getWeeklyRuns(history);
+  if (runs.length === 0) return '0:00';
+  const totalSec = runs.reduce((s, r) => s + r.durationSeconds, 0);
+  const totalM = runs.reduce((s, r) => s + r.distanceMetres, 0);
+  if (totalM < 100) return '0:00';
+  const secPerKm = (totalSec / totalM) * 1000;
+  const m = Math.floor(secPerKm / 60);
+  const sec = Math.round(secPerKm % 60);
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+
 export function getGoalProgress(currentKm: number, targetKm: number): number {
   if (targetKm <= 0) return 0;
   return Math.min(100, Math.round((currentKm / targetKm) * 100));

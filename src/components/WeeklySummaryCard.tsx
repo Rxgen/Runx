@@ -1,50 +1,98 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import Card from './Card';
-import { Colors, Spacing, Fonts } from '../theme';
+import { Colors, Spacing, Radii, Fonts } from '../theme';
 
 interface Props {
   totalKm: number;
   totalRuns: number;
-  avgKm: number;
+  avgPace: string;
 }
 
-export default function WeeklySummaryCard({ totalKm, totalRuns, avgKm }: Props) {
+export default function WeeklySummaryCard({ totalKm, totalRuns, avgPace }: Props) {
+  const router = useRouter();
+
   return (
-    <Card>
-      <Text style={styles.label}>This Week</Text>
-      <View style={styles.row}>
-        <Stat value={totalKm.toFixed(1)} unit="km total" />
-        <Stat value={String(totalRuns)} unit="runs" />
-        <Stat value={avgKm.toFixed(1)} unit="avg km" />
+    <View style={styles.outer}>
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Ionicons name="calendar-outline" size={20} color={Colors.accent} />
+          <Text style={styles.title}>This week</Text>
+        </View>
+        <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
+          <Text style={styles.link}>View Details ›</Text>
+        </TouchableOpacity>
       </View>
-    </Card>
-  );
-}
 
-function Stat({ value, unit }: { value: string; unit: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.val}>{value}</Text>
-      <Text style={styles.unit}>{unit}</Text>
+      <View style={styles.tiles}>
+        <MiniTile
+          icon="analytics-outline"
+          value={`${totalKm.toFixed(1)}`}
+          unit="km done"
+        />
+        <MiniTile
+          icon="walk-outline"
+          value={String(totalRuns)}
+          unit="runs"
+        />
+        <MiniTile
+          icon="speedometer-outline"
+          value={avgPace}
+          unit="avg pace"
+        />
+      </View>
     </View>
   );
 }
 
+function MiniTile({
+  icon,
+  value,
+  unit,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  value: string;
+  unit: string;
+}) {
+  return (
+    <Card style={styles.tile} elevated>
+      <Ionicons name={icon} size={22} color={Colors.accent} />
+      <Text style={styles.val}>{value}</Text>
+      <Text style={styles.unit}>{unit}</Text>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
-  label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+  outer: {
+    paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.md,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  stat: { flex: 1, alignItems: 'center' },
-  val: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.accentDark,
-    fontFamily: Fonts.display,
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
   },
-  unit: { fontSize: 11, color: Colors.muted, marginTop: 2 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  title: { fontSize: 17, fontWeight: '800', color: Colors.text },
+  link: { fontSize: 13, fontWeight: '700', color: Colors.accent },
+  tiles: { flexDirection: 'row', gap: Spacing.sm },
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    minHeight: 100,
+    justifyContent: 'center',
+  },
+  val: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.text,
+    fontFamily: Fonts.display,
+    marginTop: 6,
+  },
+  unit: { fontSize: 10, color: Colors.muted, marginTop: 2, fontWeight: '600' },
 });

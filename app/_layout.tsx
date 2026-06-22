@@ -47,6 +47,7 @@ export default function RootLayout() {
         <Stack.Screen name="run-summary" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="achievement" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="feedback" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="about" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="privacy" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="contact" options={{ animation: 'slide_from_right' }} />

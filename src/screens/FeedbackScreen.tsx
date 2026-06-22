@@ -47,7 +47,7 @@ export default function FeedbackScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.xl }}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title="Feedback" subtitle="Help us improve RunX" />
+        <ScreenHeader title="Feedback" subtitle="Help us improve RunX" showMenu={false} showBack />
 
         <View style={styles.section}>
           <Card>

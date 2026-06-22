@@ -1,35 +1,34 @@
 // src/screens/HomeScreen.tsx
 import React, { useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Alert,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { requestRunPermissions } from '../location/backgroundLocation';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { format } from 'date-fns';
 import { useRunStore } from '../store/runStore';
-import { getTodayDistanceKm, getWeeklySummary } from '../utils/stats';
-import { formatTime } from '../utils/gps';
-import { formatKm } from '../utils/format';
+import { getTodayDistanceKm, getWeeklySummary, getWeeklyAvgPace } from '../utils/stats';
+import {
+  getMissionProgressPercent,
+  getActiveMission,
+} from '../utils/mission';
 import { useActiveRunSync } from '../hooks/useActiveRunSync';
 import { Colors, Spacing } from '../theme';
-import ScreenHeader from '../components/ScreenHeader';
+import HomeHeader from '../components/HomeHeader';
+import ManOnMissionCard from '../components/ManOnMissionCard';
+import RunInProgressCard from '../components/RunInProgressCard';
 import DailyGoalCard from '../components/DailyGoalCard';
 import WeeklySummaryCard from '../components/WeeklySummaryCard';
 import AppButton from '../components/AppButton';
-import Card from '../components/Card';
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const {
     history,
+    missions,
+    activeMissionId,
     startRun,
     dailyGoalKm,
+    setDailyGoalKm,
     active,
     hasActiveRun,
     discardActiveRun,
@@ -37,21 +36,28 @@ export default function HomeScreen() {
 
   useActiveRunSync();
 
+  const activeMission = useMemo(
+    () => getActiveMission(missions, activeMissionId),
+    [missions, activeMissionId]
+  );
   const todayKm = useMemo(() => getTodayDistanceKm(history), [history]);
   const weekly = useMemo(() => getWeeklySummary(history), [history]);
+  const weeklyPace = useMemo(() => getWeeklyAvgPace(history), [history]);
   const inProgress = hasActiveRun();
 
+  const missionProgressPct = useMemo(
+    () =>
+      activeMission ? getMissionProgressPercent(history, activeMission) : 0,
+    [history, activeMission]
+  );
+
   const handleStartRun = async () => {
-    if (inProgress) {
-      router.push('/tracking');
-      return;
-    }
     try {
       const ok = await requestRunPermissions();
       if (!ok) return;
       const started = startRun();
       if (!started) {
-        Alert.alert('Run in progress', 'Resume your current run or discard it first.');
+        router.push('/tracking');
         return;
       }
       router.push('/tracking');
@@ -74,75 +80,45 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={[styles.container, { paddingTop: insets.top }]}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       showsVerticalScrollIndicator={false}
     >
-      <ScreenHeader title="RunX" subtitle="Track your run, hit your goals" />
-
-      {inProgress && (
-        <View style={styles.section}>
-          <Card style={styles.resumeCard}>
-            <Text style={styles.resumeBadge}>
-              {active.status === 'paused' ? 'PAUSED RUN' : 'RUN IN PROGRESS'}
-            </Text>
-            <Text style={styles.resumeKm}>{formatKm(active.distanceMetres)}</Text>
-            <Text style={styles.resumeMeta}>
-              {formatTime(active.elapsedSeconds)} total · pace {active.avgPace}/km
-            </Text>
-            <AppButton
-              label={active.status === 'paused' ? 'Resume Run' : 'Back to Run'}
-              onPress={() => router.push('/tracking')}
-              size="lg"
-              style={{ marginTop: Spacing.md }}
-            />
-            <AppButton
-              label="Discard Run"
-              onPress={handleDiscard}
-              variant="outline"
-              style={{ marginTop: Spacing.sm }}
-            />
-          </Card>
-        </View>
-      )}
+      <HomeHeader />
 
       <View style={styles.section}>
-        <DailyGoalCard targetKm={dailyGoalKm} completedKm={todayKm} />
-      </View>
-
-      <View style={styles.section}>
-        <WeeklySummaryCard
-          totalKm={weekly.totalKm}
-          totalRuns={weekly.totalRuns}
-          avgKm={weekly.avgKm}
+        <ManOnMissionCard
+          mission={activeMission}
+          progressPct={missionProgressPct}
+          subtitle={activeMission?.why || 'Every step brings you closer'}
         />
       </View>
 
-      {!inProgress && (
+      {inProgress ? (
+        <RunInProgressCard
+          distanceMetres={active.distanceMetres}
+          elapsedSeconds={active.elapsedSeconds}
+          avgPace={active.avgPace}
+          isPaused={active.status === 'paused'}
+          onResume={() => router.push('/tracking')}
+          onDiscard={handleDiscard}
+        />
+      ) : (
         <View style={styles.startWrap}>
           <AppButton label="Start Run" onPress={handleStartRun} size="lg" />
         </View>
       )}
 
-      {history.length > 0 && (
-        <>
-          <Text style={styles.sectionTitle}>Recent Runs</Text>
-          {history.slice(0, 3).map((run) => (
-            <View key={run.id} style={styles.section}>
-              <Card>
-                <Text style={styles.runDate}>
-                  {format(new Date(run.startedAt), 'EEE, MMM d')}
-                </Text>
-                <View style={styles.runRow}>
-                  <Text style={styles.runKm}>{formatKm(run.distanceMetres)}</Text>
-                  <Text style={styles.runTime}>
-                    {formatTime(run.durationSeconds)} for {formatKm(run.distanceMetres)}
-                  </Text>
-                </View>
-              </Card>
-            </View>
-          ))}
-        </>
-      )}
+      <DailyGoalCard
+        targetKm={dailyGoalKm}
+        completedKm={todayKm}
+        onSaveTarget={setDailyGoalKm}
+      />
+
+      <WeeklySummaryCard
+        totalKm={weekly.totalKm}
+        totalRuns={weekly.totalRuns}
+        avgPace={weeklyPace}
+      />
     </ScrollView>
   );
 }
@@ -150,36 +126,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
   section: { paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
-  startWrap: { paddingHorizontal: Spacing.lg, marginVertical: Spacing.lg },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-    paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.sm,
-  },
-  resumeCard: { borderColor: Colors.accent, borderWidth: 1.5 },
-  resumeBadge: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.accentDark,
-    letterSpacing: 1,
-    marginBottom: Spacing.sm,
-  },
-  resumeKm: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: Colors.text,
-    fontFamily: 'BarlowCondensed_800ExtraBold',
-  },
-  resumeMeta: { fontSize: 14, color: Colors.textSecondary, marginTop: 4 },
-  runDate: { fontSize: 12, color: Colors.muted },
-  runRow: { marginTop: Spacing.xs, gap: 4 },
-  runKm: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.accentDark,
-    fontFamily: 'BarlowCondensed_800ExtraBold',
-  },
-  runTime: { fontSize: 13, color: Colors.textSecondary },
+  startWrap: { paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
 });

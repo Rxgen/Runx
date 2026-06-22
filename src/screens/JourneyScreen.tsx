@@ -17,6 +17,7 @@ import {
 } from '../utils/mission';
 import { buildMissionMilestones, getMissionStatus } from '../utils/milestones';
 import { Colors, Spacing, Radii } from '../theme';
+import ScreenHeader from '../components/ScreenHeader';
 import MissionPath from '../components/MissionPath';
 import MissionCard from '../components/MissionCard';
 import AppButton from '../components/AppButton';
@@ -89,13 +90,15 @@ export default function JourneyScreen() {
       contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.header}>
-        <Text style={styles.badge}>MAN ON A MISSION</Text>
-        <Text style={styles.title}>Your Journey</Text>
-        <Text style={styles.subtitle}>
-          Track where you started, how far you have come, and what is left.
-        </Text>
-      </View>
+      <ScreenHeader
+        badge="MAN ON A MISSION"
+        title="Your Journey"
+        subtitle={
+          activeMission?.why
+            ? `"${activeMission.why}" — this is what you are running toward.`
+            : 'Track where you started, how far you have come, and what is left.'
+        }
+      />
 
       {activeMission && !showForm ? (
         <>
@@ -219,21 +222,6 @@ export default function JourneyScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  header: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md },
-  badge: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Colors.accentDark,
-    letterSpacing: 1.5,
-    marginBottom: Spacing.xs,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: Colors.text,
-    fontFamily: 'BarlowCondensed_800ExtraBold',
-  },
-  subtitle: { fontSize: 14, color: Colors.textSecondary, marginTop: 4, lineHeight: 20 },
   section: { paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
   listTitle: {
     fontSize: 13,

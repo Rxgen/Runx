@@ -13,7 +13,7 @@ export default function ContactScreen() {
       style={[styles.container, { paddingTop: insets.top }]}
       contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl }}
     >
-      <ScreenHeader title="Contact" subtitle="We'd love to hear from you" />
+      <ScreenHeader title="Contact" subtitle="We'd love to hear from you" showMenu={false} showBack />
       <Text style={styles.body}>
         For support, questions, or suggestions about RunX, reach out to us:
       </Text>

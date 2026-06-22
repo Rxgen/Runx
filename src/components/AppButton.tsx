@@ -11,7 +11,7 @@ import { Colors, Radii, Spacing, Fonts } from '../theme';
 interface Props {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'outline';
+  variant?: 'primary' | 'secondary' | 'danger' | 'outline' | 'black' | 'white';
   size?: 'md' | 'lg';
   disabled?: boolean;
   loading?: boolean;
@@ -28,8 +28,13 @@ export default function AppButton({
   style,
 }: Props) {
   const isPrimary = variant === 'primary';
+  const isBlack = variant === 'black';
+  const isWhite = variant === 'white';
   const isDanger = variant === 'danger';
   const isOutline = variant === 'outline';
+
+  const spinnerColor =
+    isOutline || isWhite ? Colors.accent : '#fff';
 
   return (
     <TouchableOpacity
@@ -38,6 +43,8 @@ export default function AppButton({
         size === 'lg' && styles.btnLg,
         isPrimary && styles.primary,
         variant === 'secondary' && styles.secondary,
+        isBlack && styles.black,
+        isWhite && styles.white,
         isDanger && styles.danger,
         isOutline && styles.outline,
         (disabled || loading) && styles.disabled,
@@ -48,14 +55,14 @@ export default function AppButton({
       activeOpacity={0.85}
     >
       {loading ? (
-        <ActivityIndicator color={isOutline ? Colors.accent : '#fff'} />
+        <ActivityIndicator color={spinnerColor} />
       ) : (
         <Text
           style={[
             styles.label,
             size === 'lg' && styles.labelLg,
-            isPrimary && styles.labelPrimary,
-            isDanger && styles.labelPrimary,
+            (isPrimary || isBlack || isDanger) && styles.labelLight,
+            isWhite && styles.labelDark,
             isOutline && styles.labelOutline,
           ]}
         >
@@ -76,11 +83,13 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   btnLg: {
-    minHeight: 56,
-    paddingVertical: Spacing.lg,
+    minHeight: 52,
+    paddingVertical: 14,
   },
   primary: { backgroundColor: Colors.accent },
   secondary: { backgroundColor: Colors.accentLight },
+  black: { backgroundColor: Colors.black },
+  white: { backgroundColor: Colors.white },
   danger: { backgroundColor: Colors.danger },
   outline: {
     backgroundColor: 'transparent',
@@ -94,7 +103,8 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontFamily: Fonts.displayBold,
   },
-  labelLg: { fontSize: 17 },
-  labelPrimary: { color: '#fff' },
-  labelOutline: { color: Colors.accentDark },
+  labelLg: { fontSize: 16 },
+  labelLight: { color: '#fff' },
+  labelDark: { color: Colors.text },
+  labelOutline: { color: Colors.accent },
 });
